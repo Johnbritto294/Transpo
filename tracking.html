@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Shipment - Stackly Logistics</title>
+    <meta name="description" content="Enter your Stackly tracking number to view real-time delivery status, ETA, and progress updates for your global shipment.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- Page Loader -->
+    <div id="loadingScreen" class="loading-screen">
+        <div style="display:flex;align-items:center;margin-bottom:24px">
+            <img src="stacklylogo.webp" alt="Stackly Logo" style="height:160px;width:auto;object-fit:contain">
+        </div>
+        <div class="loading-bar">
+            <div class="loading-progress" id="loadingProgress"></div>
+        </div>
+    </div>
+
+    <!-- 3D Canvas Background -->
+    <div id="canvas-container"></div>
+
+    <!-- Header Navigation -->
+    <nav class="nav" id="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <img src="stacklylogo.webp" alt="Stackly Logo" style="height:88px;width:auto;object-fit:contain">
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="services.html">Services</a>
+                <a href="advantages.html">Advantages</a>
+                <a href="tracking.html" class="active">Tracking</a>
+                <a href="pricing.html">Pricing</a>
+                <a href="contact.html">Contact</a>
+                <a href="login.html" class="btn-primary" style="padding:10px 24px;font-size:14px;color:white;text-decoration:none">Login</a>
+            </div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+    </nav>
+    
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" style="display:none;position:fixed;top:80px;left:0;right:0;background:rgba(11,31,58,0.95);backdrop-filter:blur(20px);z-index:49;padding:24px;border-bottom:1px solid rgba(255,255,255,0.1)">
+        <div style="display:flex;flex-direction:column;gap:16px">
+            <a href="index.html" style="color:white;text-decoration:none;padding:12px;font-size:18px">Home</a>
+            <a href="services.html" style="color:white;text-decoration:none;padding:12px;font-size:18px">Services</a>
+            <a href="advantages.html" style="color:white;text-decoration:none;padding:12px;font-size:18px">Advantages</a>
+            <a href="tracking.html" style="color:var(--neon);text-decoration:none;padding:12px;font-size:18px;font-weight:600">Tracking</a>
+            <a href="pricing.html" style="color:white;text-decoration:none;padding:12px;font-size:18px">Pricing</a>
+            <a href="contact.html" style="color:white;text-decoration:none;padding:12px;font-size:18px">Contact</a>
+            <a href="login.html" class="btn-primary" style="justify-content:center;color:white;text-decoration:none">Login</a>
+        </div>
+    </div>
+
+    <!-- Main Content (Tracking Section) -->
+    <section class="section" style="padding-top:160px; min-height:85vh;">
+        <div class="container">
+            <div class="tracking-box">
+                <div class="section-header" style="margin-bottom:48px">
+                    <h2>Track Your <span class="text-gradient">Shipment</span></h2>
+                </div>
+                <div class="tracking-input-group">
+                    <input type="text" class="tracking-input" id="trackingInput" placeholder="Enter Tracking ID (e.g., LOG-8829)" value="LOG-8829">
+                    <button class="btn-primary" onclick="trackShipment()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg> Track
+                    </button>
+                </div>
+                
+                <!-- Tracking Result Panel -->
+                <div class="tracking-result" id="trackingResult">
+                    <div class="tracking-header">
+                        <div class="tracking-id">
+                            <div class="tracking-id-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                                </svg>
+                            </div>
+                            <div class="tracking-meta">
+                                <p>Tracking ID</p>
+                                <p id="resultTrackId">LOG-8829</p>
+                            </div>
+                        </div>
+                        <div class="tracking-eta">
+                            <p>Estimated Delivery</p>
+                            <p id="resultEta">May 20, 2026</p>
+                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-steps">
+                        <div class="step">
+                            <div class="step-dot" id="step1">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </div>
+                            <span class="step-label">Dispatched</span>
+                        </div>
+                        <div class="step">
+                            <div class="step-dot" id="step2">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="1" y="3" width="15" height="13"></rect>
+                                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                                    <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                                    <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                                </svg>
+                            </div>
+                            <span class="step-label">In Transit</span>
+                        </div>
+                        <div class="step">
+                            <div class="step-dot" id="step3">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                            </div>
+                            <span class="step-label">Delivered</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Area -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="index.html" class="logo">
+                        <img src="stacklylogo.webp" alt="Stackly Logo" style="height:88px;width:auto;object-fit:contain">
+                    </a>
+                    <p>Next-generation logistics platform combining cutting-edge tracking technology with intelligent routing systems.</p>
+                    <div class="footer-social">
+                        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path></svg></a>
+                        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg></a>
+                        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Services</h4>
+                    <ul>
+                        <li><a href="services.html">Road Transport</a></li>
+                        <li><a href="services.html">Air Freight</a></li>
+                        <li><a href="services.html">Sea Shipping</a></li>
+                        <li><a href="services.html">Warehousing</a></li>
+                        <li><a href="services.html">Last Mile Delivery</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="advantages.html">Why Stackly</a></li>
+                        <li><a href="pricing.html">Pricing Plans</a></li>
+                        <li><a href="tracking.html">Shipment Tracking</a></li>
+                        <li><a href="contact.html">Get in Touch</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li style="color:rgba(255,255,255,0.5)">support@stackly.com</li>
+                        <li style="color:rgba(255,255,255,0.5)">+1 (800) 555-0199</li>
+                        <li style="color:rgba(255,255,255,0.5)">100 Logistics Way, SF</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Stackly Inc. All rights reserved.</p>
+                <div class="footer-bottom-links">
+                    <a href="404.html">Privacy Policy</a>
+                    <a href="404.html">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ThreeJS & Global Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="global.js"></script>
+    <script>
+        // Default Database
+        const defaultShipments = [
+            { id: "LOG-8829", recipient: "Sarah Jenkins", destination: "100 Logistics Way, San Francisco, CA", status: "In Transit", eta: "2026-05-20" },
+            { id: "LOG-1024", recipient: "Marcus Chen", destination: "74-A Times Square, New York, NY", status: "Delivered", eta: "2026-05-18" },
+            { id: "LOG-4589", recipient: "Elena Rodriguez", destination: "32 Ocean Drive, Miami, FL", status: "Pending", eta: "2026-05-24" },
+            { id: "LOG-9922", recipient: "John Doe", destination: "512 Congress Ave, Austin, TX", status: "In Transit", eta: "2026-05-22" },
+            { id: "LOG-3150", recipient: "Jane Smith", destination: "1200 Westlake Ave, Seattle, WA", status: "Pending", eta: "2026-05-25" }
+        ];
+
+        function getShipments() {
+            return JSON.parse(localStorage.getItem('stackly_shipments')) || defaultShipments;
+        }
+
+        // Live Tracking Handler
+        function trackShipment() {
+            const trackingId = document.getElementById('trackingInput').value.trim().toUpperCase();
+            const resultDiv = document.getElementById('trackingResult');
+
+            if (!trackingId) return;
+
+            const shipments = getShipments();
+            const shipment = shipments.find(s => s.id === trackingId);
+            
+            if (shipment) {
+                resultDiv.classList.add('active');
+
+                // Populate fields
+                document.getElementById('resultTrackId').textContent = shipment.id;
+                document.getElementById('resultEta').textContent = new Date(shipment.eta).toLocaleDateString('en-US', { 
+                    month: 'long', 
+                    day: 'numeric', 
+                    year: 'numeric' 
+                });
+
+                // Stepper nodes
+                const progressFill = document.getElementById('progressFill');
+                const step1 = document.getElementById('step1');
+                const step2 = document.getElementById('step2');
+                const step3 = document.getElementById('step3');
+
+                step1.className = 'step-dot';
+                step2.className = 'step-dot';
+                step3.className = 'step-dot';
+
+                step1.nextElementSibling.className = 'step-label';
+                step2.nextElementSibling.className = 'step-label';
+                step3.nextElementSibling.className = 'step-label';
+
+                if (shipment.status === 'Pending') {
+                    progressFill.style.width = '0%';
+                    step1.className = 'step-dot active';
+                    step1.nextElementSibling.className = 'step-label active';
+                } else if (shipment.status === 'In Transit') {
+                    progressFill.style.width = '50%';
+                    step1.className = 'step-dot active';
+                    step2.className = 'step-dot active';
+                    step1.nextElementSibling.className = 'step-label active';
+                    step2.nextElementSibling.className = 'step-label active';
+                } else if (shipment.status === 'Delivered') {
+                    progressFill.style.width = '100%';
+                    step1.className = 'step-dot active';
+                    step2.className = 'step-dot active';
+                    step3.className = 'step-dot active';
+                    step1.nextElementSibling.className = 'step-label active';
+                    step2.nextElementSibling.className = 'step-label active';
+                    step3.nextElementSibling.className = 'step-label active';
+                }
+            } else {
+                resultDiv.classList.remove('active');
+                alert("Shipment tracking ID not found. Try 'LOG-8829' or 'LOG-4589'.");
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initLoader();
+            initThreeJS();
+            
+            // Check for hash parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            if (id) {
+                document.getElementById('trackingInput').value = id;
+                trackShipment();
+            } else {
+                // Track default
+                trackShipment();
+            }
+        });
+    </script>
+</body>
+</html>
